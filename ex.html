@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASTRO - Winter Armor II</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #f47920;
+      --bg: #f5f0eb;
+      --white: #ffffff;
+      --dark: #1a1a1a;
+      --mid: #555;
+      --light: #e8e2db;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 64px;
+      border-bottom: 1px solid var(--light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .logo span { color: var(--orange); }
+    nav ul { display: flex; gap: 36px; list-style: none; }
+    nav ul a {
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dark);
+      transition: color .2s;
+    }
+    nav ul a:hover { color: var(--orange); }
+    .nav-icons { display: flex; gap: 20px; }
+    .nav-icons svg { width: 20px; height: 20px; cursor: pointer; stroke: var(--dark); fill: none; stroke-width: 1.8; transition: stroke .2s; }
+    .nav-icons svg:hover { stroke: var(--orange); }
+
+    .product-section {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 32px 32px;
+    }
+
+    .product-info { padding-top: 8px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 12px;
+    }
+    .product-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .product-title em { color: var(--orange); font-style: normal; }
+    .price {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--light);
+    }
+    .description {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--mid);
+      margin-bottom: 10px;
+    }
+    .read-more {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dark);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .read-more:hover { color: var(--orange); }
+
+    .accordion {
+      margin-top: 20px;
+      border-top: 1px solid var(--light);
+    }
+    .accordion-item {
+      border-bottom: 1px solid var(--light);
+    }
+    .accordion-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dark);
+    }
+    .accordion-trigger svg { width: 16px; height: 16px; stroke: var(--dark); fill: none; stroke-width: 2; }
+
+    .product-image-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .jacket-stage {
+      width: 100%;
+      background: linear-gradient(160deg, #ede8e0 0%, #f5f0eb 100%);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 480px;
+      position: relative;
+      overflow: hidden;
+    }
+    .jacket-placeholder {
+      width: 320px;
+      height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  
+    .jacket-svg { width: 100%; height: 100%; }
+
+    .product-badges {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      padding: 16px 0 0;
+      flex-wrap: wrap;
+    }
+    .product-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+    .product-badge svg { width: 18px; height: 18px; stroke: var(--mid); fill: none; stroke-width: 1.6; }
+
+    .product-controls { padding-top: 8px; }
+
+    .control-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .size-grid {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .size-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1.5px solid var(--light);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--dark);
+      transition: all .2s;
+    }
+    .size-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .size-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--white);
+    }
+    .size-guide {
+      display: block;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dark);
+      text-decoration: none;
+      margin-bottom: 24px;
+    }
+    .size-guide:hover { color: var(--orange); }
+
+    .divider { border: none; border-top: 1px solid var(--light); margin: 0 0 20px; }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .color-swatch {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color .2s;
+      background: var(--light);
+    }
+    .color-swatch.active { border-color: var(--orange); }
+    .color-swatch:hover { border-color: var(--dark); }
+    .swatch-img {
+      width: 100%;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .swatch-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 5px;
+      color: var(--mid);
+    }
+
+    .btn-wishlist {
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid var(--light);
+      border-radius: 50px;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      transition: border-color .2s;
+    }
+    .btn-wishlist:hover { border-color: var(--orange); color: var(--orange); }
+    .btn-wishlist svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .btn-cart {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 50px;
+      background: var(--orange);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background .2s, transform .1s;
+    }
+    .btn-cart:hover { background: #d96a10; }
+    .btn-cart:active { transform: scale(0.98); }
+    .btn-cart svg { width: 18px; height: 18px; stroke: var(--white); fill: none; stroke-width: 2; }
+
+    .features-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 32px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--light);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .feature-card {
+      background: var(--white);
+      padding: 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .feature-img {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      background: var(--light);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+    .feature-text h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .feature-text p {
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--mid);
+    }
+
+    .footer-badges {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 32px 48px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      border-top: 1px solid var(--light);
+    }
+    .footer-badge {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .footer-badge svg { width: 26px; height: 26px; stroke: var(--dark); fill: none; stroke-width: 1.5; flex-shrink: 0; margin-top: 2px; }
+    .footer-badge h5 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .footer-badge p { font-size: 0.72rem; color: var(--mid); line-height: 1.4; }
+
+    .swatch-beige { background: #e8dfd1; }
+    .swatch-red   { background: #b83232; }
+    .swatch-black { background: #2b2b2b; }
+    .swatch-white { background: #ececec; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ASTRO<span>.</span></div>
+  <ul>
+    <li><a href="#">Products</a></li>
+    <li><a href="#">Category</a></li>
+    <li><a href="#">About Us</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-icons">
+   
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+
+    <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  </div>
+</nav>
+
+<section class="product-section">
+
+  <div class="product-info">
+    <span class="badge">New</span>
+    <h1 class="product-title">Astro<br>Winter<br>Armor <em>II</em></h1>
+    <div class="price">$560</div>
+
+    <div class="section-label">Description</div>
+    <p class="description">A next-gen cold war jacket. The essence of retro style and the resilience you need for extreme winter conditions. Engineered to provide versatile function for your winter wardrobe, accented with strategic utility details.</p>
+    <a class="read-more" href="#">Read More &rsaquo;</a>
+
+    <div class="accordion">
+      <div class="accordion-item">
+        <button class="accordion-trigger">
+          Material &amp; Care
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger">
+          Shipping &amp; Returns
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+    </div>
+    
+  </div>
+
+  <div class="product-image-wrap">
+    <div class="jacket-stage">
+      <svg class="jacket-svg" viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">
+      
+        <ellipse cx="200" cy="310" rx="130" ry="110" fill="#e8dfd1"/>
+     
+        <ellipse cx="80" cy="270" rx="62" ry="90" fill="#ddd5c6" transform="rotate(-12 80 270)"/>
+
+        <ellipse cx="320" cy="270" rx="62" ry="90" fill="#ddd5c6" transform="rotate(12 320 270)"/>
+        <rect x="120" y="170" width="160" height="220" rx="20" fill="#e8dfd1"/>
+    
+        <ellipse cx="200" cy="145" rx="75" ry="65" fill="#ddd5c6"/>
+        <ellipse cx="200" cy="138" rx="52" ry="45" fill="#f47920" opacity=".8"/>
+        <rect x="196" y="170" width="8" height="210" rx="4" fill="#aaa"/>
+     
+        <g fill="#888">
+          <rect x="194" y="185" width="4" height="4" rx="1"/>
+          <rect x="194" y="200" width="4" height="4" rx="1"/>
+          <rect x="194" y="215" width="4" height="4" rx="1"/>
+          <rect x="194" y="230" width="4" height="4" rx="1"/>
+          <rect x="194" y="245" width="4" height="4" rx="1"/>
+          <rect x="194" y="260" width="4" height="4" rx="1"/>
+          <rect x="194" y="275" width="4" height="4" rx="1"/>
+          <rect x="194" y="290" width="4" height="4" rx="1"/>
+          <rect x="202" y="185" width="4" height="4" rx="1"/>
+          <rect x="202" y="200" width="4" height="4" rx="1"/>
+          <rect x="202" y="215" width="4" height="4" rx="1"/>
+          <rect x="202" y="230" width="4" height="4" rx="1"/>
+          <rect x="202" y="245" width="4" height="4" rx="1"/>
+          <rect x="202" y="260" width="4" height="4" rx="1"/>
+          <rect x="202" y="275" width="4" height="4" rx="1"/>
+          <rect x="202" y="290" width="4" height="4" rx="1"/>
+        </g>
+        <rect x="130" y="290" width="55" height="40" rx="8" fill="none" stroke="#b0a899" stroke-width="2"/>
+
+
+        <rect x="215" y="290" width="55" height="40" rx="8" fill="none" stroke="#b0a899" stroke-width="2"/>
+        <rect x="292" y="250" width="36" height="46" rx="8" fill="#f47920"/>
+        <path d="M120 195 Q90 200 60 230" stroke="#c8bfb0" stroke-width="2" fill="none"/>
+        <path d="M280 195 Q310 200 340 230" stroke="#c8bfb0" stroke-width="2" fill="none"/>
+
+        <path d="M155 173 Q200 165 245 173" stroke="#c0b8ae" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+        <rect x="125" y="370" width="150" height="18" rx="6" fill="#cdc4b7"/>
+        <rect x="48" y="328" width="56" height="14" rx="6" fill="#cdc4b7" transform="rotate(-12 76 335)"/>
+        <rect x="296" y="328" width="56" height="14" rx="6" fill="#cdc4b7" transform="rotate(12 324 335)"/>
+        <circle cx="200" cy="240" r="28" fill="none" stroke="#b0a899" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <circle cx="200" cy="240" r="14" fill="none" stroke="#f47920" stroke-width="1.5"/>
+        <circle cx="200" cy="240" r="5" fill="#f47920" opacity=".5"/>
+      </svg>
+    </div>
+
+
+    <div class="product-badges">
+      <div class="product-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Extreme Warmth
+      </div>
+      <div class="product-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Wind Resistant
+      </div>
+      <div class="product-badge">
+        <svg viewBox="0 0 24 24"><path d="M5 12c0-3.866 3.134-7 7-7s7 3.134 7 7"/><path d="M12 5V2"/><path d="M3 12H1"/><path d="M23 12h-2"/></svg>
+        Lightweight
+      </div>
+    </div>
+  </div>
+
+  <div class="product-controls">
+
+    <div class="control-label">Size</div>
+    <div class="size-grid">
+      <button class="size-btn">S</button>
+      <button class="size-btn active">M</button>
+      <button class="size-btn">L</button>
+      <button class="size-btn">XL</button>
+    </div>
+    <a class="size-guide" href="#">Size Guide &rsaquo;</a>
+
+    <hr class="divider"/>
+
+    <div class="control-label">Color</div>
+    <div class="color-grid">
+      <div class="color-swatch active">
+        <div class="swatch-img swatch-beige">🧥</div>
+
+        <div class="swatch-label">Beige</div>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-img swatch-red">🧥</div>
+
+        <div class="swatch-label">Red</div>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-img swatch-black">🧥</div>
+
+        <div class="swatch-label">Black</div>
+      </div>
+      <div class="color-swatch">
+        <div class="swatch-img swatch-white">🧥</div>
+        <div class="swatch-label">White</div>
+      </div>
+
+
+    </div>
+
+    <button class="btn-wishlist">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Add to Wishlist
+    </button>
+
+    <button class="btn-cart">
+      Add to Bag
+      <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    </button>
+
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-img">💧</div>
+      <div class="feature-text">
+        <h4>3x Water-Repellent</h4>
+        <p>The fabric repels rain, snow and moisture while keeping you dry and comfortable.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-img">🫧</div>
+      <div class="feature-text">
+        <h4>3D Areas Puffered</h4>
+        <p>Strategically padded zones trap heat and maximise insulation without the bulk.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-img">🌡️</div>
+      <div class="feature-text">
+        <h4>Insulation</h4>
+        <p>Advanced thermal filling locks in warmth up to -30°C for extreme conditions.</p>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-img">🎒</div>
+      <div class="feature-text">
+        <h4>Utility Pockets</h4>
+        <p>Multi-functional pockets for secure storage and easy access on the go.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="footer-badges">
+  <div class="footer-badge">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <div>
+      <h5>Premium Fabrics</h5>
+      <p>Durable, high-performance materials.</p>
+    </div>
+  </div>
+  <div class="footer-badge">
+    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div>
+      <h5>Thermal Protection</h5>
+      <p>Built for extreme winter climates.</p>
+    </div>
+  </div>
+  <div class="footer-badge">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div>
+      <h5>Designed for Function</h5>
+      <p>Every detail serves a purpose.</p>
+    </div>
+  </div>
+  <div class="footer-badge">
+    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <div>
+      <h5>Limited Edition</h5>
+      <p>Exclusive drops, limited quantities.</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
